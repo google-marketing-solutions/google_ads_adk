@@ -1,0 +1,131 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+[project]
+name = "google-ads-adk"
+version = "0.1.0"
+description = "ADK Toolset for Google Ads"
+requires-python = ">=3.12"
+dependencies = ["google-adk", "google-auth-oauthlib", "httpx", "pydantic"]
+
+[dependency-groups]
+dev = [
+  "commitizen",
+  "coverage",
+  "mdformat",
+  "mdformat-config",
+  "mdformat-footnote",
+  "mdformat-frontmatter",
+  "mdformat-gfm",
+  "mdformat-gfm-alerts",
+  "mdformat-ruff",
+  "mdformat-shfmt",
+  "prek",
+  "pytest",
+  "pytest-asyncio",
+  "pytest-cov",
+  "ruff",
+  "tombi",
+  "ty"
+]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.mdformat]
+wrap = 80
+number = true
+validate = true
+
+[tool.ruff]
+fix = true
+line-length = 80
+preview = true
+target-version = "py312"
+exclude = ["third_party"]
+
+[tool.ruff.format]
+preview = true
+docstring-code-format = true
+
+[tool.ruff.lint]
+preview = true
+select = ["ALL"]
+ignore = [
+  "D203",  # one-blank-line-before-class (Google style)
+  "D213",  # multi-line-summary-second-line (Google style)
+  "COM812",  # missing-trailing-comma (formatter conflict)
+  "ISC001",  # single-line-implicit-string-concatenation (formatter conflict)
+  "T201",  # print-found (fine for CLI tools)
+  "E701",  # single-line-if-stmt (Google style allows this)
+  "N802",  # function-name-lowercase (Google allows CamelCase functions)
+  "N803",  # argument-name-lowercase (Google allows CamelCase arguments)
+  "N806",  # non-lowercase-variable-in-function (Google allows CamelCase variables)
+  "N812",  # lowercase-imported-as-non-lowercase (Google naming flexibility)
+  "FIX002",  # line-contains-todo (Google style uses TODOs)
+  "TD003",  # missing-todo-link (Google style doesn't require links)
+  "C901",
+  "PLR0912",
+  "E501",
+  "RUF029",
+  "TC002"
+]
+logger-objects = ["logging", "absl.logging", "tensorflow.io.logging"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+  "S101",  # assert-used (required for pytest)
+  "ANN",  # type annotations (not needed for tests)
+  "D100",  # missing docstring in module
+  "D103",  # missing docstring in function
+]
+"__init__.py" = ["D104"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+force-sort-within-sections = true
+known-third-party = ["enchant", "absl"]
+order-by-type = false
+single-line-exclusions = ["typing"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+max-returns = 6
+max-statements = 50
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"regsub".msg = "Deprecated module, see Google Python Style Guide."
+"TERMIOS".msg = "Deprecated module, see Google Python Style Guide."
+"Bastion".msg = "Deprecated module, see Google Python Style Guide."
+"rexec".msg = "Deprecated module, see Google Python Style Guide."
+"sets".msg = "Deprecated module, see Google Python Style Guide."
+
+[tool.tombi.lsp]
+goto-type-definition.enabled = false
+
+[tool.uv]
+package = true
+required-version = ">=0.8.11"
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
+
+[tool.uv.build-backend]
+module-root = "src"

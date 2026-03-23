@@ -1,0 +1,16 @@
+*.egg-info
+*.py[oc]
+.DS_Store
+.adk
+.coverage
+.env
+.pytest_cache
+.pytype
+.ruff_cache
+.venv
+DEVELOPMENT.md
+__pycache__/
+build/
+dist/
+google-ads.yaml
+wheels/
