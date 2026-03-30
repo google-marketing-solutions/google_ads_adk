@@ -17,7 +17,12 @@ name = "google-ads-adk"
 version = "0.1.0"
 description = "ADK Toolset for Google Ads"
 requires-python = ">=3.12"
-dependencies = ["google-adk", "google-auth-oauthlib", "httpx", "pydantic"]
+dependencies = [
+  "google-adk",
+  "google-auth-oauthlib",
+  "httpx",
+  "pydantic",
+]
 
 [dependency-groups]
 dev = [
