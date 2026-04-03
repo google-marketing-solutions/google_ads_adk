@@ -121,3 +121,84 @@ async def test_header_provider_no_login_customer_id(
     headers = header_provider(context=None)
     assert headers["developer-token"] == "dev_token"
     assert "login-customer-id" not in headers
+
+
+@pytest.mark.asyncio
+async def test_google_ads_toolset_pruning(
+    mock_discovery_converter,
+    mock_openapi_toolset,
+):
+    mock_instance = mock_discovery_converter.return_value
+    mock_instance.convert.return_value = {
+        "openapi": "3.0.0",
+        "info": {"title": "Test", "version": "v1"},
+        "paths": {
+            "/v1/test1": {
+                "get": {
+                    "operationId": "test_operation1",
+                    "responses": {"200": {"description": "OK"}},
+                }
+            },
+            "/v1/test2": {
+                "get": {
+                    "operationId": "test_operation2",
+                    "responses": {"200": {"description": "OK"}},
+                }
+            },
+        },
+    }
+
+    _ = GoogleAdsToolset(
+        developer_token="dev_token",  # noqa: S106
+        client_id="client_id",
+        client_secret="client_secret",  # noqa: S106
+        tool_filter=["test_operation1"],
+    )
+
+    kwargs = mock_openapi_toolset.call_args.kwargs
+    spec_dict = kwargs["spec_dict"]
+
+    assert "/v1/test1" in spec_dict["paths"]
+    assert "/v1/test2" not in spec_dict["paths"]
+
+
+@pytest.mark.asyncio
+async def test_google_ads_toolset_pruning_callable(
+    mock_discovery_converter,
+    mock_openapi_toolset,
+):
+    mock_instance = mock_discovery_converter.return_value
+    mock_instance.convert.return_value = {
+        "openapi": "3.0.0",
+        "info": {"title": "Test", "version": "v1"},
+        "paths": {
+            "/v1/test1": {
+                "get": {
+                    "operationId": "test_operation1",
+                    "responses": {"200": {"description": "OK"}},
+                }
+            },
+            "/v1/test2": {
+                "get": {
+                    "operationId": "test_operation2",
+                    "responses": {"200": {"description": "OK"}},
+                }
+            },
+        },
+    }
+
+    def my_filter(name: str) -> bool:
+        return name == "test_operation2"
+
+    _ = GoogleAdsToolset(
+        developer_token="dev_token",  # noqa: S106
+        client_id="client_id",
+        client_secret="client_secret",  # noqa: S106
+        tool_filter=my_filter,  # type: ignore # noqa: PGH003
+    )
+
+    kwargs = mock_openapi_toolset.call_args.kwargs
+    spec_dict = kwargs["spec_dict"]
+
+    assert "/v1/test1" not in spec_dict["paths"]
+    assert "/v1/test2" in spec_dict["paths"]

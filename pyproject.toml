@@ -24,6 +24,9 @@ dependencies = [
   "pydantic",
 ]
 
+[project.scripts]
+list-tools = "google_ads_adk.utils.list_tools:main"
+
 [dependency-groups]
 dev = [
   "commitizen",

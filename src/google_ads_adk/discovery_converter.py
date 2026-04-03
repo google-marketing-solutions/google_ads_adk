@@ -17,6 +17,7 @@
 import json
 import logging
 import pathlib
+import re
 from typing import Any
 
 import httpx
@@ -195,7 +196,6 @@ class DiscoveryConverter:
 
     @staticmethod
     def _extract_path_parameters(path: str) -> list[str]:
-        import re  # noqa: PLC0415
 
         return [
             match.replace("+", "") for match in re.findall(r"\{([^}]+)\}", path)
@@ -204,8 +204,12 @@ class DiscoveryConverter:
     def _convert_operation(
         self, method_data: dict[str, Any], path_params: list[str]
     ) -> dict[str, Any]:
+
+        op_id = method_data.get("id", "").replace(".", "_")
+        op_id = re.sub(r"(?<!^)(?=[A-Z])", "_", op_id).lower()
+
         operation = {
-            "operationId": method_data.get("id", "").replace(".", "_"),
+            "operationId": op_id,
             "summary": method_data.get("description", "").split(". List")[0],
             "description": method_data.get("description", ""),
             "parameters": [],

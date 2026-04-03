@@ -65,6 +65,25 @@ class GoogleAdsToolset(BaseToolset):
         converter = DiscoveryConverter(discovery_doc_url)
         openapi_spec = converter.convert()
 
+        if tool_filter is not None:
+            pruned_paths = {}
+            for path, methods in openapi_spec.get("paths", {}).items():
+                kept_methods = {}
+                for http_method, operation in methods.items():
+                    operation_id = operation.get("operationId")
+                    if operation_id:
+                        keep = False
+                        if isinstance(tool_filter, list):
+                            keep = operation_id in tool_filter
+                        elif callable(tool_filter):
+                            keep = tool_filter(operation_id)
+
+                        if keep:
+                            kept_methods[http_method] = operation
+                if kept_methods:
+                    pruned_paths[path] = kept_methods
+            openapi_spec["paths"] = pruned_paths
+
         def header_provider(context: Any) -> dict[str, str]:  # noqa: ARG001, ANN401
             headers: dict[str, str] = {}
             headers["developer-token"] = self.developer_token
