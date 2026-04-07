@@ -18,7 +18,7 @@ and generate keyword ideas using natural language.
 - **Automatic OAuth2**: Handles complex authentication flows out-of-the-box by
   way of ADK's native interactive OIDC flow.
 
-[![Continuous Integration](https://github.com/google-marketing-solutions/google-ads-adk/actions/workflows/ci.yml/badge.svg)](https://github.com/google-marketing-solutions/google-ads-adk/actions/workflows/ci.yml)
+[![Continuous Integration](https://github.com/google-marketing-solutions/google_ads_adk/actions/workflows/ci.yml/badge.svg)](https://github.com/google-marketing-solutions/google_ads_adk/actions/workflows/ci.yml)
 [![Code Style: Google](https://img.shields.io/badge/code%20style-google-4285F4.svg)](https://google.github.io/styleguide/pyguide.html)
 [![Conventional Commits](https://img.shields.io/badge/conventional%20commits-1.0.0-fe5196.svg?logo=conventionalcommits)](https://conventionalcommits.org)
 [![prek](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/master/docs/assets/badge-v0.json)](https://github.com/j178/prek)
