@@ -14,22 +14,74 @@
 
 """Toolset for Google Ads API."""
 
-import logging
 from typing import Any
 
 from google.adk.auth.auth_credential import AuthCredential
 from google.adk.auth.auth_credential import AuthCredentialTypes
 from google.adk.auth.auth_credential import OAuth2Auth
 from google.adk.auth.auth_schemes import OpenIdConnectWithConfig
+from google.adk.tools.base_tool import BaseTool
 from google.adk.tools.base_toolset import BaseToolset
 from google.adk.tools.base_toolset import ToolPredicate
 from google.adk.tools.openapi_tool import OpenAPIToolset
 
 from .discovery_converter import DiscoveryConverter
 
-logger = logging.getLogger(__name__)
+GOOGLE_ADS_API_VERSION = "v24"
 
-GOOGLE_ADS_API_VERSION = "v23"
+
+class GoogleAdsTool(BaseTool):
+    """Wrapper for RestApiTool that defers authorization until call time."""
+
+    def __init__(
+        self,
+        rest_api_tool: Any,  # noqa: ANN401
+        client_id: str,
+        client_secret: str,
+    ) -> None:
+        """Initializes the tool.
+
+        Args:
+            rest_api_tool: The underlying RestApiTool.
+            client_id: OAuth2 client ID.
+            client_secret: OAuth2 client secret.
+        """
+        super().__init__(
+            name=rest_api_tool.name,
+            description=rest_api_tool.description,
+            is_long_running=rest_api_tool.is_long_running,
+        )
+        self._rest_api_tool = rest_api_tool
+        self.configure_auth(client_id, client_secret)
+
+    def _get_declaration(self) -> Any:  # noqa: ANN401
+        """Returns the function declaration."""
+        return self._rest_api_tool._get_declaration()  # noqa: SLF001
+
+    async def run_async(
+        self,
+        *,
+        args: dict[str, Any],
+        tool_context: Any,  # noqa: ANN401
+    ) -> dict[str, Any]:
+        """Runs the tool asynchronously.
+
+        Returns:
+            Dict containing the operation result.
+        """
+        return await self._rest_api_tool.run_async(
+            args=args, tool_context=tool_context
+        )
+
+    def configure_auth(self, client_id: str, client_secret: str) -> None:
+        """Configures authorization for the tool."""
+        self._rest_api_tool.auth_credential = AuthCredential(
+            auth_type=AuthCredentialTypes.OPEN_ID_CONNECT,
+            oauth2=OAuth2Auth(
+                client_id=client_id,
+                client_secret=client_secret,
+            ),
+        )
 
 
 class GoogleAdsToolset(BaseToolset):
@@ -61,28 +113,20 @@ class GoogleAdsToolset(BaseToolset):
         self.client_secret = client_secret
         self.login_customer_id = login_customer_id
 
+        self.discovery_doc_url = discovery_doc_url
+        self._tool_filter = tool_filter
+        self._openapi_toolset: OpenAPIToolset | None = None
+
+    def _ensure_initialized(self) -> None:
+        """Lazily initializes the OpenAPI toolset."""
+        if self._openapi_toolset is not None:
+            return
+
         # Generate OpenAPI spec dynamically from local discovery doc
-        converter = DiscoveryConverter(discovery_doc_url)
+        converter = DiscoveryConverter(self.discovery_doc_url)
         openapi_spec = converter.convert()
 
-        if tool_filter is not None:
-            pruned_paths = {}
-            for path, methods in openapi_spec.get("paths", {}).items():
-                kept_methods = {}
-                for http_method, operation in methods.items():
-                    operation_id = operation.get("operationId")
-                    if operation_id:
-                        keep = False
-                        if isinstance(tool_filter, list):
-                            keep = operation_id in tool_filter
-                        elif callable(tool_filter):
-                            keep = tool_filter(operation_id)
-
-                        if keep:
-                            kept_methods[http_method] = operation
-                if kept_methods:
-                    pruned_paths[path] = kept_methods
-            openapi_spec["paths"] = pruned_paths
+        self._prune_paths(openapi_spec)
 
         def header_provider(context: Any) -> dict[str, str]:  # noqa: ARG001, ANN401
             headers: dict[str, str] = {}
@@ -104,22 +148,37 @@ class GoogleAdsToolset(BaseToolset):
             scopes=["https://www.googleapis.com/auth/adwords"],
         )
 
-        auth_credential = AuthCredential(
-            auth_type=AuthCredentialTypes.OPEN_ID_CONNECT,
-            oauth2=OAuth2Auth(
-                client_id=self.client_id,
-                client_secret=self.client_secret,
-            ),
-        )
-
+        # Do NOT pass auth_credential here to defer auth
         self._openapi_toolset = OpenAPIToolset(
             spec_dict=openapi_spec,
             auth_scheme=auth_scheme,
-            auth_credential=auth_credential,
             header_provider=header_provider,
-            tool_filter=tool_filter,
+            tool_filter=self._tool_filter,
             credential_key="google_ads_api",
         )
+
+    def _prune_paths(self, openapi_spec: dict[str, Any]) -> None:
+        """Prunes paths in the OpenAPI spec based on the tool filter."""
+        if self._tool_filter is None:
+            return
+
+        pruned_paths = {}
+        for path, methods in openapi_spec.get("paths", {}).items():
+            kept_methods = {}
+            for http_method, operation in methods.items():
+                operation_id = operation.get("operationId")
+                if operation_id:
+                    keep = False
+                    if isinstance(self._tool_filter, list):
+                        keep = operation_id in self._tool_filter
+                    elif callable(self._tool_filter):
+                        keep = self._tool_filter(operation_id)
+
+                    if keep:
+                        kept_methods[http_method] = operation
+            if kept_methods:
+                pruned_paths[path] = kept_methods
+        openapi_spec["paths"] = pruned_paths
 
     async def get_tools(
         self,
@@ -132,20 +191,23 @@ class GoogleAdsToolset(BaseToolset):
 
         Returns:
             A list of tools exposing Google Ads operations.
+
+        Raises:
+            RuntimeError: If the OpenAPI toolset is not initialized.
         """
-        tools: list[Any] = []
-        tools.extend(await self._openapi_toolset.get_tools(readonly_context))
+        self._ensure_initialized()
+        if self._openapi_toolset is None:
+            error_msg = "OpenAPI toolset not initialized"
+            raise RuntimeError(error_msg)
 
-        return tools
+        tools = await self._openapi_toolset.get_tools(readonly_context)
 
-    def get_auth_config(self) -> Any | None:  # noqa: ANN401
-        """Returns the auth config for this toolset.
-
-        Returns:
-            AuthConfig with the configured auth scheme and credential.
-        """
-        return self._openapi_toolset.get_auth_config()
+        return [
+            GoogleAdsTool(tool, self.client_id, self.client_secret)
+            for tool in tools
+        ]
 
     async def close(self) -> None:
         """Closes the underlying toolset."""
-        await self._openapi_toolset.close()
+        if self._openapi_toolset is not None:
+            await self._openapi_toolset.close()

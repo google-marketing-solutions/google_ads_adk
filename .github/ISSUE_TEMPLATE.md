@@ -10,5 +10,5 @@
 
 ## Specifications
 
-- Version:
-- Platform:
+*   Version:
+*   Platform:

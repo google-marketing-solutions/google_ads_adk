@@ -1,10 +1,24 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # Configuration file for `prek`, a git hook framework written in Rust.
 # See https://prek.j178.dev for more information.
 #:schema https://www.schemastore.org/prek.json
 
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "0.11.3"
+rev = "0.11.8"
 hooks = [{ id = "uv-lock" }]
 
 [[repos]]
@@ -49,36 +63,22 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.15.9"
+rev = "v0.15.12"
 hooks = [{ id = "ruff-check", args = ["--fix"] }, { id = "ruff-format" }]
 
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
-rev = "v0.9.15"
+rev = "v0.10.1"
 hooks = [{ id = "tombi-format" }, { id = "tombi-lint" }]
 
 [[repos]]
-repo = "https://github.com/executablebooks/mdformat"
-rev = "1.0.0"
-hooks = [
-  {
-    id = "mdformat",
-    additional_dependencies = [
-      "mdformat-config",
-      "mdformat-footnote",
-      "mdformat-frontmatter",
-      "mdformat-gfm",
-      "mdformat-gfm-alerts",
-      "mdformat-pyproject",
-      "mdformat-ruff",
-      "mdformat-shfmt"
-    ]
-  }
-]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "v0.1.86"
+hooks = [{ id = "rumdl" }, { id = "rumdl-fmt" }]
 
 [[repos]]
 repo = "https://github.com/commitizen-tools/commitizen"
-rev = "v4.13.9"
+rev = "v4.13.10"
 hooks = [{ id = "commitizen" }]
 
 [[repos]]

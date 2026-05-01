@@ -11,11 +11,11 @@ and generate keyword ideas using natural language.
 
 ⚡ **Key Features:**
 
-- **Dynamic Schema Generation**: Always up-to-date with the latest Google Ads
+*   **Dynamic Schema Generation**: Always up-to-date with the latest Google Ads
   API version by fetching the discovery document on-the-fly.
-- **Smart Filtering**: Prevents LLM context exhaustion by exposing only the
+*   **Smart Filtering**: Prevents LLM context exhaustion by exposing only the
   essential "Core Primitives" out of 170+ available operations.
-- **Automatic OAuth2**: Handles complex authentication flows out-of-the-box by
+*   **Automatic OAuth2**: Handles complex authentication flows out-of-the-box by
   way of ADK's native interactive OIDC flow.
 
 [![Continuous Integration](https://github.com/google-marketing-solutions/google_ads_adk/actions/workflows/ci.yml/badge.svg)](https://github.com/google-marketing-solutions/google_ads_adk/actions/workflows/ci.yml)
@@ -27,38 +27,34 @@ and generate keyword ideas using natural language.
 
 ### ⚙️ Requirements
 
-- Python 3.12+
-- `uv` package manager
-- Google Cloud OAuth2 Credentials (`client_id`, `client_secret`)
-- Google Ads API Developer Token
+*   Python 3.12+
+*   `uv` package manager
+*   Google Cloud OAuth2 Credentials (`client_id`, `client_secret`)
+*   Google Ads API Developer Token
 
 ### 📦 Installation
 
-1. **Install Dependencies:**
+1.  **Install Dependencies:**
 
-   ```bash
-   uv sync --all-extras
-   ```
+    ```bash
+    uv sync --all-extras
+    ```
 
-2. **Configure Environment Variables:** Copy `.env.example` to `.env` and fill
+2.  **Configure Environment Variables:** Copy `.env.example` to `.env` and fill
    in your credentials:
 
-   ```env
-   GOOGLE_ADS_CLIENT_ID="your-oauth2-client-id"
-   GOOGLE_ADS_CLIENT_SECRET="your-oauth2-client-secret"
-   GOOGLE_ADS_DEVELOPER_TOKEN="your-developer-token"
-   GOOGLE_ADS_LOGIN_CUSTOMER_ID="1234567890" # Optional: For MCC Manager accounts
-   ```
+    ```env
+    GOOGLE_ADS_CLIENT_ID="your-oauth2-client-id"
+    GOOGLE_ADS_CLIENT_SECRET="your-oauth2-client-secret"
+    GOOGLE_ADS_DEVELOPER_TOKEN="your-developer-token"
+    GOOGLE_ADS_LOGIN_CUSTOMER_ID="1234567890" # Optional: For MCC accounts
+    ```
 
 ## 🔌 Usage
 
-This repository can be used as a standalone ADK Toolset or loaded as a Skill.
-
-### 1. Using with ADK (Standalone Toolset)
-
-When you add this toolset to your ADK Agent, it will automatically prompt the
-user by way of an OAuth 2.0 browser popup to log in and securely obtain
-credentials.
+When your agent calls a tool from this toolset for the first time, it will
+automatically prompt the user by way of an OAuth 2.0 browser popup to log in
+and securely obtain credentials.
 
 ```python
 import os
@@ -93,56 +89,33 @@ if __name__ == "__main__":
     cli_runner.run(agent)
 ```
 
-### 2. Loading as a Skill
-
-You can also load this repository as an ADK Skill to provide your agent with
-high-level instructions on how to use the tools effectively.
-
-```python
-from pathlib import Path
-from google.adk.skills import load_skill_from_dir
-from google.adk.tools import skill_toolset
-
-# Load the skill from the repository directory
-google_ads_skill = load_skill_from_dir(Path("path/to/google-ads-adk"))
-
-# Create a SkillToolset
-my_skill_toolset = skill_toolset.SkillToolset(skills=[google_ads_skill])
-
-# Start an ADK agent with both the tools and the skill
-# (Assumes 'toolset' is initialized as shown in the previous section)
-agent = Agent(
-    model="gemini-3.1-flash-lite-preview", tools=[toolset, my_skill_toolset]
-)
-```
-
 ## 🛠️ Customizing & Exploring Tools
 
 ### Core Primitives (Recommended)
 
-By default, we recommend filtering the toolset to expose only critical endpoints
-to prevent LLM context exhaustion:
+By default, we recommend filtering the toolset to expose only critical
+endpoints to prevent LLM context exhaustion:
 
-- `googleads_customers_google_ads_search`: Read campaigns, metrics, ad groups,
+*   `googleads_customers_google_ads_search`: Read campaigns, metrics, ad groups,
   and reports using GAQL.
-- `googleads_customers_google_ads_mutate`: Execute atomic, cross-resource
+*   `googleads_customers_google_ads_mutate`: Execute atomic, cross-resource
   create/update/remove operations.
-- `googleads_google_ads_fields_search`: Query the live API schema dynamically to
-  discover valid fields/GAQL logic.
-- `googleads_customers_generate_keyword_ideas`: Generate lists of keyword ideas
-  from a website URL or seed texts.
-- `googleads_keyword_theme_constants_suggest`: Match natural language texts to
+*   `googleads_google_ads_fields_search`: Query the live API schema dynamically
+  to discover valid fields/GAQL logic.
+*   `googleads_customers_generate_keyword_ideas`: Generate lists of keyword
+  ideas from a website URL or seed texts.
+*   `googleads_keyword_theme_constants_suggest`: Match natural language texts to
   precise keyword themes.
-- `googleads_customers_search_audience_insights_attributes`: Discover audience
+*   `googleads_customers_search_audience_insights_attributes`: Discover audience
   insights dynamically.
-- `googleads_customers_recommendations_apply`: Apply Google-generated
+*   `googleads_customers_recommendations_apply`: Apply Google-generated
   optimization recommendations.
 
 ### Exposing Additional Endpoints
 
 To expose additional endpoints, simply add the `operationId` (as defined in the
-Google Ads Discovery document) to your `tool_filter` list when instantiating the
-`GoogleAdsToolset`.
+Google Ads Discovery document) to your `tool_filter` list when instantiating
+the `GoogleAdsToolset`.
 
 ### Exploring Available Tools
 

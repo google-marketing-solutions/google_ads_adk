@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 class DiscoveryConverter:
-    """Converts a local Google API Discovery document to an OpenAPI v3 specification.
+    """Converts a local Google API Discovery document to an OpenAPI spec.
 
     Based on the Google ADK googleapi_to_openapi_converter.py.
     """
@@ -88,7 +88,9 @@ class DiscoveryConverter:
         self._openapi_spec["servers"] = [
             {
                 "url": base_url,
-                "description": f"Google Ads {self._google_api_spec.get('version')} API",
+                "description": (
+                    f"Google Ads {self._google_api_spec.get('version')} API"
+                ),
             }
         ]
 
@@ -101,7 +103,9 @@ class DiscoveryConverter:
                     "authorizationUrl": "https://accounts.google.com/o/oauth2/auth",
                     "tokenUrl": "https://oauth2.googleapis.com/token",
                     "scopes": {
-                        "https://www.googleapis.com/auth/adwords": "Manage your AdWords campaigns"
+                        "https://www.googleapis.com/auth/adwords": (
+                            "Manage your AdWords campaigns"
+                        )
                     },
                 }
             },
@@ -121,30 +125,12 @@ class DiscoveryConverter:
         if "type" in schema_def:
             gtype = schema_def["type"]
             if gtype == "object":
-                result["type"] = "object"
-                if "properties" in schema_def:
-                    result["properties"] = {}
-                    for prop_name, prop_def in schema_def["properties"].items():
-                        result["properties"][prop_name] = (
-                            self._convert_schema_object(prop_def)
-                        )
-                required_fields = [
-                    k
-                    for k, v in schema_def.get("properties", {}).items()
-                    if v.get("required", False)
-                ]
-                if required_fields:
-                    result["required"] = required_fields
+                self._handle_object_schema(schema_def, result)
             elif gtype == "array":
-                result["type"] = "array"
-                if "items" in schema_def:
-                    result["items"] = self._convert_schema_object(
-                        schema_def["items"]
-                    )
+                self._handle_array_schema(schema_def, result)
             elif gtype == "any":
-                result["type"] = (
-                    "object"  # Simplification for ADK since oneOf can cause schema bloat
-                )
+                # Simplification for ADK since oneOf can cause schema bloat
+                result["type"] = "object"
             else:
                 result["type"] = gtype
 
@@ -161,6 +147,31 @@ class DiscoveryConverter:
                 result[attr] = schema_def[attr]
 
         return result
+
+    def _handle_object_schema(
+        self, schema_def: dict[str, Any], result: dict[str, Any]
+    ) -> None:
+        result["type"] = "object"
+        if "properties" in schema_def:
+            result["properties"] = {}
+            for prop_name, prop_def in schema_def["properties"].items():
+                result["properties"][prop_name] = self._convert_schema_object(
+                    prop_def
+                )
+        required_fields = [
+            k
+            for k, v in schema_def.get("properties", {}).items()
+            if v.get("required", False)
+        ]
+        if required_fields:
+            result["required"] = required_fields
+
+    def _handle_array_schema(
+        self, schema_def: dict[str, Any], result: dict[str, Any]
+    ) -> None:
+        result["type"] = "array"
+        if "items" in schema_def:
+            result["items"] = self._convert_schema_object(schema_def["items"])
 
     def _convert_resources(
         self, resources: dict[str, Any], parent_path: str = ""
@@ -262,5 +273,6 @@ if __name__ == "__main__":  # pragma: no cover
     )
     spec = converter.convert()
     print(
-        f"Generated {len(spec['paths'])} paths with {len(spec['components']['schemas'])} schemas."
+        f"Generated {len(spec['paths'])} paths with "
+        f"{len(spec['components']['schemas'])} schemas."
     )

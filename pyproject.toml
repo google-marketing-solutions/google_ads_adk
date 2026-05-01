@@ -31,31 +31,19 @@ list-tools = "google_ads_adk.utils.list_tools:main"
 dev = [
   "commitizen",
   "coverage",
-  "mdformat",
-  "mdformat-config",
-  "mdformat-footnote",
-  "mdformat-frontmatter",
-  "mdformat-gfm",
-  "mdformat-gfm-alerts",
-  "mdformat-ruff",
-  "mdformat-shfmt",
   "prek",
   "pytest",
   "pytest-asyncio",
   "pytest-cov",
   "ruff",
+  "rumdl",
   "tombi",
   "ty"
 ]
 
 [build-system]
-requires = ["uv_build>=0.10.9,<0.11.0"]
+requires = ["uv_build>=0.11.3,<0.12"]
 build-backend = "uv_build"
-
-[tool.mdformat]
-wrap = 80
-number = true
-validate = true
 
 [tool.ruff]
 fix = true
@@ -63,6 +51,7 @@ line-length = 80
 preview = true
 target-version = "py312"
 exclude = ["third_party"]
+extend-include = ["example"]
 
 [tool.ruff.format]
 preview = true
@@ -84,11 +73,6 @@ ignore = [
   "N812",  # lowercase-imported-as-non-lowercase (Google naming flexibility)
   "FIX002",  # line-contains-todo (Google style uses TODOs)
   "TD003",  # missing-todo-link (Google style doesn't require links)
-  "C901",
-  "PLR0912",
-  "E501",
-  "RUF029",
-  "TC002"
 ]
 logger-objects = ["logging", "absl.logging", "tensorflow.io.logging"]
 
@@ -123,6 +107,39 @@ max-statements = 50
 "Bastion".msg = "Deprecated module, see Google Python Style Guide."
 "rexec".msg = "Deprecated module, see Google Python Style Guide."
 "sets".msg = "Deprecated module, see Google Python Style Guide."
+
+[tool.rumdl]
+line-length = 80
+respect-gitignore = true
+flavor = "gfm"
+disable = ["MD033", "MD041"]
+
+[tool.rumdl.MD003]
+style = "atx"
+
+[tool.rumdl.MD004]
+style = "asterisk"
+
+[tool.rumdl.MD007]
+indent = 4
+
+[tool.rumdl.MD009]
+strict = true
+
+[tool.rumdl.MD013]
+reflow = true
+
+[tool.rumdl.MD029]
+style = "one_or_ordered"
+
+[tool.rumdl.MD030]
+ul_single = 3
+ul_multi = 3
+ol_single = 2
+ol_multi = 2
+
+[tool.rumdl.MD046]
+style = "fenced"
 
 [tool.tombi.lsp]
 goto-type-definition.enabled = false

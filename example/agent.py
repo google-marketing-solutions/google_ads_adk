@@ -15,18 +15,10 @@
 """Example agent using the Google Ads ADK Toolset."""
 
 import os
-from pathlib import Path
 
 from google.adk.agents.llm_agent import Agent
-from google.adk.skills import load_skill_from_dir
-from google.adk.tools import skill_toolset
 
 from google_ads_adk import GoogleAdsToolset
-
-# Load the Google Ads ADK Skill from the repository root
-# This provides the LLM with critical instructions on how to use the API
-google_ads_skill = load_skill_from_dir(Path(__file__).parent.parent)
-my_skill_toolset = skill_toolset.SkillToolset(skills=[google_ads_skill])
 
 # Instantiate the Google Ads Toolset
 # Using a filtered subset of tools to prevent exceeding LLM context limits.
@@ -52,8 +44,12 @@ root_agent = Agent(
     model="gemini-3.1-flash-lite-preview",
     name="root_agent",
     description="A helpful assistant for user questions about Google Ads.",
-    instruction="""Answer user questions to the best of your knowledge using the Google Ads API tools.
-
-IMPORTANT: You must use the exact tool names provided in your tool definitions, which are in snake_case format (e.g., use 'googleads_customers_google_ads_search', NOT 'googleAdsSearch').""",
-    tools=[toolset, my_skill_toolset],
+    instruction=(
+        "Answer user questions to the best of your knowledge using the "
+        "Google Ads API tools. IMPORTANT: You must use the exact tool names "
+        "provided in your tool definitions, which are in snake_case format "
+        "(e.g., use 'googleads_customers_google_ads_search', "
+        "NOT 'googleAdsSearch')."
+    ),
+    tools=[toolset],
 )

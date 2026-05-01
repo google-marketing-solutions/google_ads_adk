@@ -14,6 +14,7 @@
 
 """Tests for list_tools.py."""
 
+import runpy
 import sys
 from unittest.mock import MagicMock
 from unittest.mock import patch
@@ -43,3 +44,21 @@ def test_main(
     captured = capsys.readouterr()
     assert "apple" in captured.out
     assert "banana" in captured.out
+
+
+def test_main_execution():
+    """Test main execution using runpy."""
+    with patch(
+        "google_ads_adk.utils.list_tools.DiscoveryConverter"
+    ) as mock_converter_class:
+        mock_converter = MagicMock()
+        mock_converter_class.return_value = mock_converter
+        mock_converter.convert.return_value = {
+            "paths": {
+                "/path1": {"get": {"operationId": "apple"}},
+            }
+        }
+        with patch.object(sys, "argv", ["list-tools"]):
+            runpy.run_module(
+                "google_ads_adk.utils.list_tools", run_name="__main__"
+            )
